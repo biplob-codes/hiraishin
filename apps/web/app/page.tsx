@@ -1,9 +1,13 @@
-import React from 'react'
+import { Card } from "@repo/ui/card";
+import React from "react";
 
 const page = () => {
   return (
-    <div>Hello World!!!</div>
-  )
-}
+    <>
+      <div className="text-red-500">test</div>
+      <Card />
+    </>
+  );
+};
 
-export default page
+export default page;
