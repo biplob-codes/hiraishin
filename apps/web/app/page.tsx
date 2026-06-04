@@ -1,12 +1,10 @@
-import { Card } from "@repo/ui/card";
-import React from "react";
+import MyComponent from "@repo/ui/components/MyComponent";
 
 const page = () => {
   return (
-    <>
-      <div className="text-red-500">test</div>
-      <Card />
-    </>
+    <div className="p-4">
+      <MyComponent />
+    </div>
   );
 };
 
