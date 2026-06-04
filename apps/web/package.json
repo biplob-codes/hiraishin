@@ -11,9 +11,10 @@
     "check-types": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@repo/ui": "workspace:*",
     "@repo/db": "workspace:*",
+    "@repo/ui": "workspace:*",
     "@tailwindcss/postcss": "^4.3.0",
+    "better-auth": "^1.6.14",
     "next": "16.2.0",
     "postcss": "^8.5.15",
     "react": "^19.2.0",

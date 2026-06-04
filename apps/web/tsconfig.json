@@ -8,6 +8,7 @@
     ],
     "strictNullChecks": true,
     "paths": {
+      "@/*": ["./*"],
       "@repo/ui/*": ["../../packages/ui/src/*"]
     }
   },
