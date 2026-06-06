@@ -1,0 +1,38 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard, AppWindow } from "lucide-react";
+import { cn } from "@repo/ui/lib/utils";
+
+const links = [
+  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard/applications", label: "Applications", icon: AppWindow },
+];
+
+export function SidebarLinks() {
+  const pathname = usePathname();
+
+  return (
+    <nav className="flex flex-col gap-0.5 px-3 py-1 md:py-2">
+      {links.map(({ href, label, icon: Icon }) => {
+        const isActive = pathname === href;
+        return (
+          <Link
+            key={href}
+            href={href}
+            className={cn(
+              "flex items-center gap-2.5 rounded px-2 py-1.5 text-sm transition-colors mb-1",
+              isActive
+                ? "bg-indigo-500 text-white font-medium"
+                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+            )}
+          >
+            <Icon className="h-3.5 w-3.5 shrink-0" />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

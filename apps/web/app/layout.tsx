@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "@repo/ui/globals.css";
 import AppToaster from "@repo/ui/components/AppToaster";
+import { ThemeProvider } from "@/components/ThemeProvider";
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
   variable: "--font-geist-sans",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
     "Hiraishin is a webhook delivery service built for developers who value reliability, speed, and ease of use. With Hiraishin, you can send webhooks to your users with confidence, knowing that they will be delivered quickly and reliably.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -26,7 +27,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        {children}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
         <AppToaster />
       </body>
     </html>
