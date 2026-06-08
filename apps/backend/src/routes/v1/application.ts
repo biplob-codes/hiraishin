@@ -15,6 +15,7 @@ router.post("/", authenticate, async (req, res) => {
         ownerId: req.userId,
       },
     });
+
     res.status(201).json({ message: "Application created successfully" });
   } catch (error) {
     console.error("Error creating application:", error);

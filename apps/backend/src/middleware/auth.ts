@@ -1,4 +1,6 @@
 import { NextFunction, Request, Response } from "express";
+import crypto from "crypto";
+import { prisma } from "@repo/db";
 declare global {
   namespace Express {
     interface Request {
@@ -6,7 +8,7 @@ declare global {
     }
   }
 }
-export const authenticate = (
+export const authenticate = async (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -20,6 +22,37 @@ export const authenticate = (
     req.userId = userId;
     next();
   } else {
-    return res.status(401).json({ error: "Unauthorized" });
+    const authHeader = req.headers["authorization"];
+
+    const rawKey = authHeader?.slice(7);
+
+    const apiKey = rawKey?.split("_")[1];
+
+    if (!apiKey) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const hashedAuthHeader = crypto
+      .createHash("sha256")
+      .update(apiKey)
+      .digest("hex");
+
+    const result = await prisma.apiKey.findUnique({
+      where: {
+        keyHash: hashedAuthHeader,
+        revokedAt: null,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
+    });
+
+    if (!result) return res.status(401).json({ error: "Unauthorized" });
+    req.userId = result.ownerId;
+    prisma.apiKey
+      .update({
+        where: { id: result.id },
+        data: { lastUsedAt: new Date() },
+      })
+      .catch(() => {});
+    next();
   }
 };
