@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, AppWindow } from "lucide-react";
+import { LayoutDashboard, AppWindow, Code } from "lucide-react";
 import { cn } from "@repo/ui/lib/utils";
 
 const links = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/applications", label: "Applications", icon: AppWindow },
+  { href: "/dashboard/api-access", label: "API Access", icon: Code },
 ];
 
 export function SidebarLinks() {
@@ -24,7 +25,7 @@ export function SidebarLinks() {
             className={cn(
               "flex items-center gap-2.5 rounded px-2 py-1.5 text-sm transition-colors mb-1",
               isActive
-                ? "bg-indigo-500 text-white font-medium"
+                ? "text-indigo-600 font-semibold"
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >

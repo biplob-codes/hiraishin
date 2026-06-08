@@ -23,6 +23,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   applications  Application[]
+  apiKeys       ApiKey[]
 
   @@map("user")
 }
@@ -34,6 +35,26 @@ model Application {
   owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@map("application")
+}
+
+model ApiKey {
+  id      String @id @default(uuid())
+  name    String
+  keyHash String @unique
+  prefix  String
+
+  ownerId    String
+  owner      User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+
+  @@index([ownerId])
+  @@map("api_key")
 }
 
 model Session {

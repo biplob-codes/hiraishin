@@ -25,5 +25,11 @@ export const signinSchema = z.object({
     .min(1, "Password is required")
     .max(128, "Password is too long"),
 });
-
+export const apiKeySchema = z.object({
+  name: z
+    .string()
+    .min(1, "Key name must be at least 1 character")
+    .max(64, "Key name must be at most 64 characters")
+    .trim(),
+});
 export type SigninInput = z.infer<typeof signinSchema>;
