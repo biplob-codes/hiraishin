@@ -10,7 +10,7 @@ const APIAccessPage = async () => {
     orderBy: { createdAt: "desc" },
   });
   return (
-    <div>
+    <div className="p-5">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-lg font-semibold mb-4 text-muted-foreground">
           API Access
