@@ -10,10 +10,6 @@ export const internalFetch = async (
       ...options.headers,
     },
   });
-  if (!response.ok) {
-    console.log(response);
 
-    throw new Error(`Internal fetch failed: ${response.statusText}`);
-  }
   return response.json();
 };

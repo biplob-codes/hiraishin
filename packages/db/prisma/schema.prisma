@@ -29,12 +29,13 @@ model User {
 }
 
 model Application {
-  id        String   @id @default(uuid())
+  id        String     @id @default(uuid())
   name      String
   ownerId   String
-  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  owner     User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  endpoints Endpoint[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 
   @@map("application")
 }
@@ -55,6 +56,16 @@ model ApiKey {
 
   @@index([ownerId])
   @@map("api_key")
+}
+
+model Endpoint {
+  id            String      @id @default(uuid())
+  url           String
+  description   String?
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
 }
 
 model Session {

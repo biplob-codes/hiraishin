@@ -1,3 +1,4 @@
+import { prisma } from "@repo/db";
 import { Button } from "@repo/ui/components/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -9,6 +10,9 @@ const EndpointPage = async ({
   params: Promise<{ appId: string }>;
 }) => {
   const { appId } = await params;
+  const endpoints = await prisma.endpoint.findMany({
+    where: { applicationId: appId },
+  });
   return (
     <div className="p-5">
       <div className="flex justify-between items-center">
@@ -20,6 +24,8 @@ const EndpointPage = async ({
           </Button>
         </Link>
       </div>
+      {endpoints.length > 0 &&
+        endpoints.map((en) => <p id={en.id}>{en.url}</p>)}
     </div>
   );
 };
