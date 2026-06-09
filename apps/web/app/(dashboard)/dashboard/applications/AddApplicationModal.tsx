@@ -1,19 +1,20 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Plus, Loader2 } from "lucide-react";
+import { createApplication } from "@/actions/application";
+import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@repo/ui/components/dialog";
-import { createApplication } from "@/actions/application";
-import { Button } from "@repo/ui/components/button";
-import { Label } from "@repo/ui/components/label";
 import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import SubmitButton from "@repo/ui/components/SubmitButton";
+import { Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 
 export function AddApplicationModal() {
   const router = useRouter();
@@ -114,13 +115,12 @@ export function AddApplicationModal() {
             >
               Cancel
             </Button>
-            <Button onClick={handleCreate} disabled={isPending}>
-              {isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                "Create Application"
-              )}
-            </Button>
+            <SubmitButton
+              title="Create Application"
+              isPending={isPending}
+              pendingTitle="Creating Application..."
+              onClick={handleCreate}
+            />
           </div>
         </DialogContent>
       </Dialog>

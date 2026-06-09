@@ -19,6 +19,7 @@ import {
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
 import { toast } from "sonner";
+import SubmitButton from "@repo/ui/components/SubmitButton";
 
 type RevealedKey = { name: string; apiKey: string };
 
@@ -144,9 +145,12 @@ export function CreateApiKeyModal() {
               >
                 Cancel
               </Button>
-              <Button onClick={handleSubmit} disabled={isPending}>
-                {isPending ? "Generating…" : "Generate Key"}
-              </Button>
+              <SubmitButton
+                title="Generate Key"
+                isPending={isPending}
+                pendingTitle="Generating Key..."
+                onClick={handleSubmit}
+              />
             </DialogFooter>
           </>
         ) : (

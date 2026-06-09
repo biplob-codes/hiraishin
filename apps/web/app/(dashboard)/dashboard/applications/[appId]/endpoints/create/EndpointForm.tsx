@@ -1,42 +1,22 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { useFormStatus } from "react-dom";
-import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Textarea } from "@repo/ui/components/textarea";
+import { useActionState, useEffect } from "react";
+import { toast } from "sonner";
 
+import { createEndpointAction } from "@/actions/endpoint";
 import { Label } from "@repo/ui/components/label";
-import { createEndpointAction, CreateEndpointState } from "@/actions/endpoint";
+import SubmitButton from "@repo/ui/components/SubmitButton";
 import { useRouter } from "next/navigation";
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button
-      type="submit"
-      disabled={pending}
-      className="bg-indigo-600 hover:bg-indigo-700 text-white dark:bg-indigo-600 dark:hover:bg-indigo-700"
-    >
-      {pending ? (
-        <>
-          <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-          Creating...
-        </>
-      ) : (
-        "Create Endpoint"
-      )}
-    </Button>
-  );
-}
-
 export function EndpointForm({ appId }: { appId: string }) {
-  const [state, formAction] = useActionState(
+  const [state, formAction, isPending] = useActionState(
     createEndpointAction.bind(null, { appId }),
     {},
   );
+
   const router = useRouter();
   useEffect(() => {
     if (state.globalError) {
@@ -92,7 +72,11 @@ export function EndpointForm({ appId }: { appId: string }) {
         >
           Cancel
         </Button>
-        <SubmitButton />
+        <SubmitButton
+          title="Create Endpoint"
+          isPending={isPending}
+          pendingTitle="Creating Endpoint..."
+        />
       </div>
     </form>
   );

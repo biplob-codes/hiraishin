@@ -3,8 +3,7 @@
 import { signinAction } from "@/actions/signin";
 import FormField from "@repo/ui/components/FormField";
 import PasswordField from "@repo/ui/components/PasswordField";
-import { Button } from "@repo/ui/components/button";
-import { Loader2 } from "lucide-react";
+import SubmitButton from "@repo/ui/components/SubmitButton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
@@ -42,16 +41,12 @@ export function SigninForm() {
         errorMessages={state.fieldErrors?.password}
       />
 
-      <Button type="submit" disabled={isPending} className="w-full my-2">
-        {isPending ? (
-          <>
-            <Loader2 size={14} className="animate-spin" />
-            Signing in…
-          </>
-        ) : (
-          "Sign in"
-        )}
-      </Button>
+      <SubmitButton
+        title="Sign In"
+        pendingTitle="Signing In..."
+        isPending={isPending}
+        classNames="w-full mt-3"
+      />
 
       <p className="text-center text-sm text-zinc-500 dark:text-zinc-400">
         Don&apos;t have an account?{" "}
