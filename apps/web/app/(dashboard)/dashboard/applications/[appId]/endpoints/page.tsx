@@ -3,6 +3,7 @@ import { Button } from "@repo/ui/components/button";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import React from "react";
+import { EndpointsTable } from "./EndpointsTable";
 
 const EndpointPage = async ({
   params,
@@ -15,7 +16,7 @@ const EndpointPage = async ({
   });
   return (
     <div className="p-5">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center mb-5">
         <h1>Endpoints</h1>
         <Link href={`/dashboard/applications/${appId}/endpoints/create`}>
           <Button variant="outline">
@@ -24,8 +25,7 @@ const EndpointPage = async ({
           </Button>
         </Link>
       </div>
-      {endpoints.length > 0 &&
-        endpoints.map((en) => <p id={en.id}>{en.url}</p>)}
+      <EndpointsTable endpoints={endpoints} />
     </div>
   );
 };
