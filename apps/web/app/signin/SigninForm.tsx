@@ -51,7 +51,7 @@ export function SigninForm() {
       <p className="text-center text-sm text-zinc-500 dark:text-zinc-400">
         Don&apos;t have an account?{" "}
         <Link
-          href="/sign-up"
+          href="/signup"
           className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 font-medium transition-colors"
         >
           Create one

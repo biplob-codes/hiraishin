@@ -3,49 +3,47 @@ import { createApplicationSchema } from "../../schema/application";
 import { authenticate } from "../../middleware/auth";
 import { prisma } from "@repo/db";
 import { createEndpointSchema } from "../../schema/endpoint";
+import {
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from "../../lib/errors";
+import { sendSuccess } from "../../lib/api-response";
 const router: Router = Router();
 router.post("/", authenticate, async (req, res) => {
-  try {
-    const result = createApplicationSchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({ error: result.error.flatten() });
-    }
-    await prisma.application.create({
-      data: {
-        name: result.data.name,
-        ownerId: req.userId,
-      },
-    });
+  const result = createApplicationSchema.safeParse(req.body);
+  if (!result.success)
+    throw new ValidationError(result.error.flatten().fieldErrors);
 
-    res.status(201).json({ message: "Application created successfully" });
-  } catch (error) {
-    console.error("Error creating application:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
+  const app = await prisma.application.create({
+    data: {
+      name: result.data.name,
+      ownerId: req.userId,
+    },
+  });
+  sendSuccess(res, app);
 });
 router.post("/:appId/endpoints", authenticate, async (req, res) => {
-  try {
-    const appId = req.params["appId"];
-    const result = createEndpointSchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({
-        success: false,
-        message: "Validation Failed",
-        error: result.error.flatten().fieldErrors,
-      });
-    }
-    await prisma.endpoint.create({
-      data: {
-        url: result.data.url,
-        description: result.data.description,
-        applicationId: appId,
-      },
-    });
+  const appId = req.params["appId"];
 
-    res.status(201).json({ message: "Endpoint created successfully" });
-  } catch (error) {
-    console.error("Error creating endpoint:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
+  const application = await prisma.application.findUnique({
+    where: { id: appId },
+  });
+
+  if (!application) throw new NotFoundError("Application not found");
+  if (application.ownerId !== req.userId) throw new ForbiddenError();
+  const result = createEndpointSchema.safeParse(req.body);
+  if (!result.success)
+    throw new ValidationError(result.error.flatten().fieldErrors);
+
+  const endpoint = await prisma.endpoint.create({
+    data: {
+      url: result.data.url,
+      description: result.data.description,
+      applicationId: appId,
+    },
+  });
+
+  sendSuccess(res, endpoint);
 });
 export default router;

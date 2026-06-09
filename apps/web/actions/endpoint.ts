@@ -2,29 +2,33 @@
 
 import { requireUser } from "@/lib/auth";
 import { internalFetch } from "@/lib/internal-fetch";
+import { getErrorMessage } from "@/utils/error-message";
+import { Endpoint } from "@repo/db";
 import { revalidatePath } from "next/cache";
 
-export type CreateEndpointState = {
-  errors?: {
-    url?: string[];
-    description?: string[];
-  };
-  globalError?: string;
+type EndpointError = {
+  url?: string[];
+  description?: string[];
+};
+
+type EndpointState = {
   success?: boolean;
+  message?: string;
+  errors?: EndpointError;
 };
 
 export async function createEndpointAction(
   ctx: { appId: string },
-  _prev: CreateEndpointState,
+  _prev: EndpointState,
   formData: FormData,
-): Promise<CreateEndpointState> {
+): Promise<EndpointState> {
   try {
+    const user = await requireUser();
     const raw = {
       url: formData.get("url") as string,
       description: (formData.get("description") as string) || undefined,
     };
-    const user = await requireUser();
-    const result = await internalFetch(
+    const result = await internalFetch<Endpoint, EndpointError>(
       `/api/v1/applications/${ctx.appId}/endpoints`,
       {
         method: "POST",
@@ -32,14 +36,11 @@ export async function createEndpointAction(
         body: JSON.stringify(raw),
       },
     );
-
+    if (!result.success)
+      return { success: false, errors: result.error.details };
     revalidatePath(`/dashboard/applications/${ctx.appId}/endpoints`);
     return { success: true };
   } catch (err) {
-    console.error(err);
-    return {
-      globalError:
-        "Something went wrong while creating the endpoint. Please try again.",
-    };
+    return { success: false, message: getErrorMessage(err) };
   }
 }

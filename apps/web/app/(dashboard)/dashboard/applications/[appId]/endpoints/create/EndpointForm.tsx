@@ -5,7 +5,6 @@ import { Input } from "@repo/ui/components/input";
 import { Textarea } from "@repo/ui/components/textarea";
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
-
 import { createEndpointAction } from "@/actions/endpoint";
 import { Label } from "@repo/ui/components/label";
 import SubmitButton from "@repo/ui/components/SubmitButton";
@@ -19,8 +18,8 @@ export function EndpointForm({ appId }: { appId: string }) {
 
   const router = useRouter();
   useEffect(() => {
-    if (state.globalError) {
-      toast.error(state.globalError);
+    if (!state.success && state.message) {
+      toast.error(state.message);
     }
     if (state.success) {
       router.push(`/dashboard/applications/${appId}/endpoints`);
