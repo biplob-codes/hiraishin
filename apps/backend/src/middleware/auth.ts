@@ -23,10 +23,9 @@ export const authenticate = async (
     next();
   } else {
     const authHeader = req.headers["authorization"];
-
-    const rawKey = authHeader?.slice(7);
-
-    const apiKey = rawKey?.split("_")[1];
+    const rawKey = authHeader?.slice(7); // removes "Bearer "
+    const underscoreIndex = rawKey?.indexOf("_");
+    const apiKey = rawKey?.slice((underscoreIndex ?? -1) + 1);
 
     if (!apiKey) {
       return res.status(401).json({ error: "Unauthorized" });
