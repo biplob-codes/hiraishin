@@ -32,7 +32,7 @@ interface EndpointsTableProps {
 
 export function EndpointsTable({ endpoints }: EndpointsTableProps) {
   return (
-    <div className="rounded-lg border border-border bg-card overflow-hidden">
+    <div className="rounded-md border border-border bg-card overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">

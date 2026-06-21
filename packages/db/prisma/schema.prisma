@@ -101,6 +101,7 @@ model ApiKey {
 
 model Webhook {
   id            String         @id @default(uuid())
+  eventType     String?
   payload       Json
   applicationId String
   senderId      String

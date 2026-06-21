@@ -32,15 +32,42 @@ router.post("/:appId/endpoints", authenticate, async (req, res) => {
 
   if (!application) throw new NotFoundError("Application not found");
   if (application.ownerId !== req.userId) throw new ForbiddenError();
+
   const result = createEndpointSchema.safeParse(req.body);
   if (!result.success)
     throw new ValidationError(result.error.flatten().fieldErrors);
 
+  const { url, description, eventTypeIds } = result.data;
+
+  // If event IDs were sent, verify they exist AND belong to this user.
+  // Without this check, a user could subscribe their endpoint to
+  // another user's event types just by guessing/sending IDs.
+  if (eventTypeIds.length > 0) {
+    const validEvents = await prisma.eventType.findMany({
+      where: {
+        id: { in: eventTypeIds },
+        ownerId: req.userId,
+      },
+      select: { id: true },
+    });
+
+    if (validEvents.length !== eventTypeIds.length) {
+      throw new ValidationError({
+        eventTypeIds: ["One or more selected events are invalid"],
+      });
+    }
+  }
+
   const endpoint = await prisma.endpoint.create({
     data: {
-      url: result.data.url,
-      description: result.data.description,
+      url,
+      description,
       applicationId: appId,
+      ...(eventTypeIds.length > 0 && {
+        events: {
+          create: eventTypeIds.map((eventId) => ({ eventId })),
+        },
+      }),
     },
   });
 

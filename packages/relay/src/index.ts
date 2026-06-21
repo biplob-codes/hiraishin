@@ -16,7 +16,16 @@ const main = async () => {
       status: "PENDING",
       retryCount: { lt: 5 }, // don't retry forever
     },
-    include: { webhook: true },
+    include: {
+      webhook: {
+        select: {
+          applicationId: true,
+          payload: true,
+          eventType: true,
+          senderId: true,
+        },
+      },
+    },
   });
   if (webhooks.length === 0) return false;
 
@@ -24,10 +33,15 @@ const main = async () => {
     try {
       await producer.send({
         topic: wh.topic,
+
         messages: [
           {
             key: wh.webhook.applicationId,
             value: JSON.stringify(wh.webhook.payload),
+            headers: {
+              "event-type": wh.webhook.eventType ? wh.webhook.eventType : "",
+              sender: wh.webhook.senderId,
+            },
           },
         ],
       });

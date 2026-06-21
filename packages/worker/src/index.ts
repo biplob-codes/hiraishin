@@ -13,17 +13,29 @@ await consumer.run({
     console.log("received==>>", {
       key: message.key?.toString(),
       value: message.value?.toString(),
+      eventType: message.headers?.["event-type"]?.toString(),
     });
-    const endpoints = (
-      await prisma.application.findFirst({
-        where: { id: message.key?.toString() },
-        select: {
-          endpoints: true,
-        },
-      })
-    )?.endpoints;
+    const eventType = message.headers?.["event-type"]?.toString();
+    const senderId = message.headers?.["sender"]?.toString();
 
+    const application = await prisma.application.findFirst({
+      where: { id: message.key?.toString() },
+      select: {
+        endpoints: {
+          where: eventType
+            ? {
+                events: {
+                  some: { event: { name: eventType, ownerId: senderId } },
+                },
+              }
+            : undefined,
+        },
+      },
+    });
+
+    const endpoints = application?.endpoints;
     if (!endpoints) return;
+
     for (let e of endpoints) {
       const response = await fetch(e.url, {
         method: "POST",

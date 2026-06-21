@@ -17,6 +17,7 @@ router.post("/", authenticate, async (req, res) => {
         payload: result.data.payload as Prisma.InputJsonValue,
         applicationId: result.data.applicationId,
         senderId: req.userId!,
+        eventType: result.data.eventType,
       },
     });
     await tsx.webhookOutbox.create({

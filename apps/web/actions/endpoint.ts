@@ -9,6 +9,7 @@ import { revalidatePath } from "next/cache";
 type EndpointError = {
   url?: string[];
   description?: string[];
+  eventTypeIds?: string[];
 };
 
 type EndpointState = {
@@ -27,6 +28,7 @@ export async function createEndpointAction(
     const raw = {
       url: formData.get("url") as string,
       description: (formData.get("description") as string) || undefined,
+      eventTypeIds: formData.getAll("eventTypeIds") as string[],
     };
     const result = await internalFetch<Endpoint, EndpointError>(
       `/api/v1/applications/${ctx.appId}/endpoints`,
