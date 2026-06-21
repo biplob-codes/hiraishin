@@ -18,13 +18,13 @@ router.post("/", authenticate, async (req, res) => {
   const app = await prisma.application.create({
     data: {
       name: result.data.name,
-      ownerId: req.userId,
+      ownerId: req.userId!,
     },
   });
   sendSuccess(res, app);
 });
 router.post("/:appId/endpoints", authenticate, async (req, res) => {
-  const appId = req.params["appId"];
+  const appId = req.params["appId"] as string;
 
   const application = await prisma.application.findUnique({
     where: { id: appId },

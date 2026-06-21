@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -25,6 +20,7 @@ model User {
   applications  Application[]
   apiKeys       ApiKey[]
   webhooks      Webhook[]
+  events        EventType[]
 
   @@map("user")
 }
@@ -39,7 +35,50 @@ model Application {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
+  @@index([ownerId])
   @@map("application")
+}
+
+model Endpoint {
+  id            String          @id @default(uuid())
+  url           String
+  description   String?
+  applicationId String
+  application   Application     @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  events        EndpointEvent[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([applicationId])
+  @@map("endpoint")
+}
+
+model EndpointEvent {
+  id         String    @id @default(uuid())
+  endpointId String
+  endpoint   Endpoint  @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  eventId    String
+  event      EventType @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([endpointId, eventId])
+  @@index([eventId])
+  @@map("endpoint_event")
+}
+
+model EventType {
+  id          String          @id @default(uuid())
+  name        String
+  description String?
+  ownerId     String
+  owner       User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  events      EndpointEvent[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([ownerId])
+  @@map("event_type")
 }
 
 model ApiKey {
@@ -60,38 +99,35 @@ model ApiKey {
   @@map("api_key")
 }
 
-model Endpoint {
-  id            String      @id @default(uuid())
-  url           String
-  description   String?
-  applicationId String
-  application   Application @relation(fields: [applicationId], references: [id])
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-}
-
 model Webhook {
   id            String         @id @default(uuid())
   payload       Json
   applicationId String
   senderId      String
-  sender        User           @relation(fields: [senderId], references: [id])
+  sender        User           @relation(fields: [senderId], references: [id], onDelete: Restrict)
   outbox        WebhookOutbox?
-  application   Application    @relation(fields: [applicationId], references: [id])
+  application   Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
+
+  @@index([applicationId])
+  @@index([senderId])
+  @@map("webhook")
 }
 
 model WebhookOutbox {
   id              String              @id @default(uuid())
   topic           WebhookTopic
   webhookId       String              @unique
-  webhook         Webhook             @relation(fields: [webhookId], references: [id])
+  webhook         Webhook             @relation(fields: [webhookId], references: [id], onDelete: Cascade)
   status          WebhookOutboxStatus @default(PENDING)
   retryCount      Int                 @default(0)
   lastAttemptedAt DateTime?
   nextRetryAt     DateTime?
   createdAt       DateTime            @default(now())
+
+  @@index([status, nextRetryAt])
+  @@map("webhook_outbox")
 }
 
 enum WebhookTopic {

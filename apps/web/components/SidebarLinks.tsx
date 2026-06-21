@@ -2,13 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, AppWindow, Code } from "lucide-react";
+import {
+  LayoutDashboard,
+  AppWindow,
+  Code,
+  AlignHorizontalDistributeCenter,
+} from "lucide-react";
 import { cn } from "@repo/ui/lib/utils";
 
 const links = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/applications", label: "Applications", icon: AppWindow },
   { href: "/dashboard/api-access", label: "API Access", icon: Code },
+  {
+    href: "/dashboard/event-types",
+    label: "Event Types",
+    icon: AlignHorizontalDistributeCenter,
+  },
 ];
 
 export function SidebarLinks() {
