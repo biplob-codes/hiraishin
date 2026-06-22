@@ -14,11 +14,12 @@ const main = async () => {
   const webhooks = await prisma.webhookOutbox.findMany({
     where: {
       status: "PENDING",
-      retryCount: { lt: 5 }, // don't retry forever
+      retryCount: { lt: 5 },
     },
     include: {
       webhook: {
         select: {
+          id: true,
           applicationId: true,
           payload: true,
           eventType: true,
@@ -39,8 +40,9 @@ const main = async () => {
             key: wh.webhook.applicationId,
             value: JSON.stringify(wh.webhook.payload),
             headers: {
-              "event-type": wh.webhook.eventType ? wh.webhook.eventType : "",
+              eventType: wh.webhook.eventType ? wh.webhook.eventType : "",
               sender: wh.webhook.senderId,
+              webhookId: wh.webhook.id,
             },
           },
         ],

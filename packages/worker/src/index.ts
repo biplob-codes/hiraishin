@@ -13,9 +13,11 @@ await consumer.run({
     console.log("received==>>", {
       key: message.key?.toString(),
       value: message.value?.toString(),
-      eventType: message.headers?.["event-type"]?.toString(),
+      eventType: message.headers?.["eventType"]?.toString(),
+      webhookId: message.headers?.["webhookId"]?.toString(),
     });
-    const eventType = message.headers?.["event-type"]?.toString();
+    const eventType = message.headers?.["eventType"]?.toString();
+    const webhookId = message.headers?.["webhookId"]?.toString();
     const senderId = message.headers?.["sender"]?.toString();
 
     const application = await prisma.application.findFirst({
@@ -46,16 +48,28 @@ await consumer.run({
       });
 
       if (!response.ok) {
-        const body = await response.text(); // read the actual error response
+        const body = await response.text();
+        prisma.webhookDelivery.update({
+          where: {
+            webhookId_endpointId: { endpointId: e.id, webhookId: webhookId! },
+          },
+          data: { status: "RETRYING", retryCount: { increment: 1 } },
+        });
         console.log(
           `HTTP Error => status: ${response.status} ${response.statusText}`,
           {
             url: e.url,
             body,
-            headers: Object.fromEntries(response.headers.entries()), // headers as a plain object
+            headers: Object.fromEntries(response.headers.entries()),
           },
         );
       } else {
+        await prisma.webhookDelivery.update({
+          where: {
+            webhookId_endpointId: { endpointId: e.id, webhookId: webhookId! },
+          },
+          data: { status: "SUCCESS" },
+        });
         console.log(`Delivered to => `, e.url);
       }
     }
