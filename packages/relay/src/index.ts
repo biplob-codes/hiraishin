@@ -38,7 +38,7 @@ const main = async () => {
         messages: [
           {
             key: wh.webhook.applicationId,
-            value: JSON.stringify(wh.webhook.payload),
+            value: wh.webhook.payload,
             headers: {
               eventType: wh.webhook.eventType ? wh.webhook.eventType : "",
               sender: wh.webhook.senderId,

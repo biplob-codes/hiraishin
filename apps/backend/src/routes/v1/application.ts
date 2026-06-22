@@ -14,6 +14,7 @@ import {
   ValidationError,
 } from "../../lib/errors";
 import { sendSuccess } from "../../lib/api-response";
+import { encryptSecret, generateSigningSecret } from "../../lib/sign-webhook";
 const router: Router = Router();
 router.post("/", authenticate, async (req, res) => {
   const result = createApplicationSchema.safeParse(req.body);
@@ -30,7 +31,6 @@ router.post("/", authenticate, async (req, res) => {
 });
 router.post("/:appId/endpoints", authenticate, async (req, res) => {
   const appId = req.params["appId"] as string;
-
   const application = await prisma.application.findUnique({
     where: { id: appId },
   });
@@ -44,9 +44,6 @@ router.post("/:appId/endpoints", authenticate, async (req, res) => {
 
   const { url, description, eventTypeIds } = result.data;
 
-  // If event IDs were sent, verify they exist AND belong to this user.
-  // Without this check, a user could subscribe their endpoint to
-  // another user's event types just by guessing/sending IDs.
   if (eventTypeIds.length > 0) {
     const validEvents = await prisma.eventType.findMany({
       where: {
@@ -62,12 +59,13 @@ router.post("/:appId/endpoints", authenticate, async (req, res) => {
       });
     }
   }
-
+  const secret = encryptSecret(generateSigningSecret());
   const endpoint = await prisma.endpoint.create({
     data: {
       url,
       description,
       applicationId: appId,
+      secret,
       ...(eventTypeIds.length > 0 && {
         events: {
           create: eventTypeIds.map((eventId) => ({ eventId })),

@@ -1,6 +1,7 @@
 import "./env";
 import { prisma } from "@repo/db";
 import { Kafka } from "kafkajs";
+import { decryptSecret, signWebhook } from "./sign-webhook";
 const kafka = new Kafka({
   clientId: "hiraishin",
   brokers: [process.env.KAFKA_BROKER!],
@@ -43,6 +44,11 @@ await consumer.run({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...signWebhook(
+            message.value?.toString()!,
+            decryptSecret(e.secret),
+            webhookId!,
+          ),
         },
         body: message.value?.toString(),
       });

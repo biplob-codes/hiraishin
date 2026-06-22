@@ -44,6 +44,7 @@ model Endpoint {
   url           String
   description   String?
   applicationId String
+  secret        String
   application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   events        EndpointEvent[]
   deliveries    WebhookDelivery[]
@@ -104,7 +105,7 @@ model ApiKey {
 model Webhook {
   id            String            @id @default(uuid())
   eventType     String?
-  payload       Json
+  payload       String
   applicationId String
   senderId      String
   sender        User              @relation(fields: [senderId], references: [id], onDelete: Restrict)

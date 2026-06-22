@@ -1,29 +1,39 @@
+import { prisma } from "@repo/db";
 import { Router } from "express";
+import { sendSuccess } from "../../lib/api-response";
 import { NotFoundError, ValidationError } from "../../lib/errors";
 import { authenticate } from "../../middleware/auth";
-import { createWebhookSchema } from "../../schema/webhook";
-import { Prisma, prisma } from "@repo/db";
-import { sendSuccess } from "../../lib/api-response";
+import {
+  createWebhookSchema,
+  webhookHeadersSchema,
+} from "../../schema/webhook";
 
 const router: Router = Router();
 router.post("/", authenticate, async (req, res) => {
-  const result = createWebhookSchema.safeParse(req.body);
-  if (!result.success)
-    throw new ValidationError(result.error.flatten().fieldErrors);
+  const headerResult = webhookHeadersSchema.safeParse(req.headers);
+  if (!headerResult.success)
+    throw new ValidationError(headerResult.error.flatten().fieldErrors);
+
+  const bodyResult = createWebhookSchema.safeParse(req.body);
+  if (!bodyResult.success)
+    throw new ValidationError(bodyResult.error.flatten().fieldErrors);
+
+  const applicationId = headerResult.data["hiraishin-app-id"];
+  const eventType = headerResult.data["hiraishin-event-type"];
 
   const webhook = await prisma.$transaction(async (tsx) => {
-    if (result.data.eventType) {
+    if (eventType) {
       const event = await tsx.eventType.findFirst({
-        where: { name: result.data.eventType, ownerId: req.userId },
+        where: { name: eventType, ownerId: req.userId },
       });
       if (!event) throw new NotFoundError("No such event found.");
     }
     const webhook = await tsx.webhook.create({
       data: {
-        payload: result.data.payload as Prisma.InputJsonValue,
-        applicationId: result.data.applicationId,
+        payload: req.rawBody!,
+        applicationId: applicationId,
         senderId: req.userId!,
-        eventType: result.data.eventType,
+        eventType: eventType,
       },
     });
     await tsx.webhookOutbox.create({
@@ -33,14 +43,14 @@ router.post("/", authenticate, async (req, res) => {
       },
     });
     const application = await tsx.application.findFirst({
-      where: { id: result.data.applicationId },
+      where: { id: applicationId },
       select: {
         endpoints: {
-          where: result.data.eventType
+          where: eventType
             ? {
                 events: {
                   some: {
-                    event: { name: result.data.eventType, ownerId: req.userId },
+                    event: { name: eventType, ownerId: req.userId },
                   },
                 },
               }

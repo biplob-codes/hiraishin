@@ -7,6 +7,7 @@ import { prisma } from "@repo/db";
 import { Separator } from "@repo/ui/components/separator";
 import { formattedDate } from "@/utils/date-time";
 import { MessageAttemptsTable } from "./MessageAttemptsTable";
+import { SigningSecret } from "./SigningSecret";
 
 export default async function EndpointDetailPage({
   params,
@@ -102,14 +103,7 @@ export default async function EndpointDetailPage({
             allEventTypes={eventTypes}
           />
           <Separator />
-          <div>
-            <h3 className="font-medium  text-muted-foreground mb-1">
-              Signing secret
-            </h3>
-            <p className="text-sm font-mono text-muted-foreground">
-              whsec_••••••••••••••••
-            </p>
-          </div>
+          <SigningSecret endpointId={endpointId} />
         </div>
       </div>
       <MessageAttemptsTable attempts={attempts} />

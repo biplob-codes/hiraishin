@@ -156,3 +156,31 @@ export async function updateEndpointEventsAction(
     return { success: false, message: getErrorMessage(err) };
   }
 }
+
+type SecretState = {
+  success?: boolean;
+  message?: string;
+  secret?: string;
+};
+
+export async function getEndpointSecretAction(
+  _prev: SecretState,
+  endpointId: string,
+): Promise<SecretState> {
+  try {
+    const user = await requireUser();
+    const result = await internalFetch<{ secret: string }, never>(
+      `/api/v1/endpoints/${endpointId}/secret`,
+      {
+        method: "GET",
+        headers: { "x-user-id": user.id },
+      },
+    );
+    if (!result.success)
+      return { success: false, message: "Failed to load secret" };
+    return { success: true, secret: result.data.secret };
+  } catch (err) {
+    console.error(err);
+    return { success: false, message: getErrorMessage(err) };
+  }
+}
