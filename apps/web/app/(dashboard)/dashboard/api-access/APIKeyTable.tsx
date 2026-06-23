@@ -17,6 +17,7 @@ import { Button } from "@repo/ui/components/button";
 
 import { MoreVertical, CalendarClock, Trash2 } from "lucide-react";
 import { Badge } from "@repo/ui/components/badge";
+import { formattedDate } from "@/utils/date-time";
 export interface ApiKey {
   id: string;
   name: string;
@@ -34,48 +35,47 @@ interface ApiKeysTableProps {
 
 export function ApiKeysTable({ apiKeys }: ApiKeysTableProps) {
   return (
-    <div className="rounded-lg border border-border bg-card overflow-hidden">
+    <div className=" overflow-hidden">
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/50 hover:bg-muted/50">
-            <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+          <TableRow>
+            <TableHead className="font-semibold  uppercase text-muted-foreground">
               Name
             </TableHead>
-            <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+            <TableHead className="font-semibold  uppercase text-muted-foreground">
               Key
             </TableHead>
-            <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+            <TableHead className="font-semibold  uppercase text-muted-foreground">
               Created At
             </TableHead>
-            <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+            <TableHead className="font-semibold  uppercase text-muted-foreground">
               Last Used
             </TableHead>
-            <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+            <TableHead className="font-semibold  uppercase text-muted-foreground text-right">
               Expires At
             </TableHead>
-            <TableHead className="w-10" />
           </TableRow>
         </TableHeader>
         <TableBody>
           {apiKeys.map((apiKey) => (
-            <TableRow key={apiKey.id}>
-              <TableCell className="font-medium">{apiKey.name}</TableCell>
+            <TableRow key={apiKey.id} className="border-b ">
+              <TableCell className="font-medium py-3">{apiKey.name}</TableCell>
               <TableCell>
-                <code className="rounded-md bg-muted px-2 py-1 text-xs font-mono text-muted-foreground">
+                <code className="rounded-sm bg-muted px-2 py-1 text-xs   text-muted-foreground">
                   {apiKey.prefix}...
                 </code>
               </TableCell>
               <TableCell className="text-sm text-muted-foreground">
-                {apiKey.createdAt.toLocaleString()}
+                {formattedDate(apiKey.createdAt)}
               </TableCell>
               <TableCell className="text-sm text-muted-foreground">
                 {apiKey.lastUsedAt ? (
-                  apiKey.lastUsedAt.toLocaleString()
+                  formattedDate(apiKey.lastUsedAt)
                 ) : (
                   <span className="text-muted-foreground/50">Never</span>
                 )}
               </TableCell>
-              <TableCell>
+              <TableCell className="text-right">
                 {apiKey.revokedAt ? (
                   <Badge
                     variant="secondary"

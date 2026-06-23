@@ -39,12 +39,16 @@ export function EventTypesTable({ eventTypes }: EventTypesTableProps) {
   const grouped = groupEventTypes(eventTypes);
 
   return (
-    <div className="w-full rounded-md border border-border">
+    <div>
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-56">Name</TableHead>
-            <TableHead>Description</TableHead>
+            <TableHead className=" font-semibold uppercase text-muted-foreground">
+              Name
+            </TableHead>
+            <TableHead className="font-semibold uppercase text-muted-foreground">
+              Description
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -53,7 +57,7 @@ export function EventTypesTable({ eventTypes }: EventTypesTableProps) {
               <TableRow className="bg-muted/50 hover:bg-muted/50">
                 <TableCell
                   colSpan={2}
-                  className="py-1 text-sm  text-semibold font-medium uppercase  text-muted-foreground"
+                  className="py-1 text-sm font-medium uppercase text-muted-foreground"
                 >
                   {group}
                 </TableCell>
@@ -61,8 +65,8 @@ export function EventTypesTable({ eventTypes }: EventTypesTableProps) {
               {items.map((eventType) => {
                 const { group: g, suffix } = splitEventName(eventType.name);
                 return (
-                  <TableRow key={eventType.id} className="py-2">
-                    <TableCell className="font-mono text-sm">
+                  <TableRow key={eventType.id}>
+                    <TableCell className="font-mono py-2 text-sm">
                       <span className="text-muted-foreground">{g}</span>
                       {suffix && (
                         <>
@@ -73,7 +77,7 @@ export function EventTypesTable({ eventTypes }: EventTypesTableProps) {
                         </>
                       )}
                     </TableCell>
-                    <TableCell className="max-w-md truncate text-sm text-muted-foreground">
+                    <TableCell className="  truncate text-sm text-muted-foreground py-2">
                       {eventType.description || (
                         <span className="italic text-muted-foreground/60">
                           No description

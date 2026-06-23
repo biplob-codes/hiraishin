@@ -1,4 +1,5 @@
 "use client";
+import { formattedDate } from "@/utils/date-time";
 import { Application } from "@repo/db";
 import {
   Table,
@@ -13,14 +14,6 @@ import { useRouter } from "next/navigation";
 
 interface ApplicationsTableProps {
   applications: Application[];
-}
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(date));
 }
 
 function EmptyState() {
@@ -40,21 +33,21 @@ function EmptyState() {
 export function ApplicationsTable({ applications }: ApplicationsTableProps) {
   const router = useRouter();
   return (
-    <div className="rounded-md border border-border bg-card">
+    <div>
       {applications.length === 0 ? (
         <EmptyState />
       ) : (
         <Table>
-          <TableHeader className="bg-slate-100 dark:bg-slate-800/60">
-            <TableRow className="hover:bg-transparent border-border">
-              <TableHead className="text-muted-foreground font-medium h-12 px-6">
+          <TableHeader className=" ">
+            <TableRow className="hover:bg-transparent uppercase border-border">
+              <TableHead className="text-muted-foreground font-medium">
                 Name
               </TableHead>
-              <TableHead className="text-muted-foreground font-medium h-12 px-6">
+              <TableHead className="text-muted-foreground font-medium">
                 ID
               </TableHead>
-              <TableHead className="text-muted-foreground font-medium h-12 px-6">
-                Created
+              <TableHead className="text-muted-foreground font-medium text-right">
+                Created At
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -65,15 +58,15 @@ export function ApplicationsTable({ applications }: ApplicationsTableProps) {
                 onClick={() => router.push(`/dashboard/applications/${app.id}`)}
                 className="border-border hover:bg-muted/40 transition-colors cursor-pointer"
               >
-                <TableCell className="font-medium text-foreground py-4 px-6">
+                <TableCell className="font-medium text-foreground py-3 px-2">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-violet-500 shrink-0" />
                     {app.name}
                   </div>
                 </TableCell>
-                <TableCell className="py-4 px-6">{app.id}</TableCell>
-                <TableCell className="text-muted-foreground text-sm py-4 px-6">
-                  {formatDate(app.createdAt)}
+                <TableCell className="py-3 px-2">{app.id}</TableCell>
+                <TableCell className="text-muted-foreground text-sm py-3 px-2 text-right">
+                  {formattedDate(app.createdAt)}
                 </TableCell>
               </TableRow>
             ))}

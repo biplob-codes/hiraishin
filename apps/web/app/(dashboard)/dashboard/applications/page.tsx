@@ -12,7 +12,7 @@ const ApplicationsPage = async () => {
   return (
     <div className="p-5">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-lg font-semibold mb-4 text-muted-foreground">
+        <h1 className="text-lg font-semibold mb-4 text-foreground">
           Applications
         </h1>
         <AddApplicationModal />

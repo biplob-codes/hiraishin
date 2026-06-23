@@ -17,6 +17,7 @@ import {
 import { MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import Link from "next/link";
+import { formattedDate } from "@/utils/date-time";
 
 export interface Endpoint {
   id: string;
@@ -33,27 +34,28 @@ interface EndpointsTableProps {
 
 export function EndpointsTable({ endpoints }: EndpointsTableProps) {
   return (
-    <div className="rounded-md border border-border bg-card overflow-hidden">
+    <div className=" overflow-hidden">
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/50 hover:bg-muted/50">
-            <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+          <TableRow>
+            <TableHead className="font-semibold uppercase  text-muted-foreground">
               Endpoint
             </TableHead>
-            <TableHead className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
+            <TableHead className="font-semibold uppercase  text-muted-foreground">
               Description
             </TableHead>
-
-            <TableHead className="w-10" />
+            <TableHead className="font-semibold uppercase text-muted-foreground text-right">
+              Created
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {endpoints.map((endpoint) => (
             <TableRow
               key={endpoint.id}
-              className="relative cursor-pointer hover:bg-muted/50"
+              className="relative cursor-pointer hover:bg-muted/50 "
             >
-              <TableCell className="font-mono text-sm font-medium max-w-xs truncate">
+              <TableCell className="py-3">
                 <Link
                   href={`/dashboard/applications/${endpoint.applicationId}/endpoints/${endpoint.id}`}
                   className="absolute inset-0"
@@ -62,33 +64,15 @@ export function EndpointsTable({ endpoints }: EndpointsTableProps) {
                 </Link>
                 {endpoint.url}
               </TableCell>
-              <TableCell className="text-sm text-muted-foreground max-w-sm truncate">
+              <TableCell className=" text-muted-foreground max-w-sm truncate py-3">
                 {endpoint.description ?? (
                   <span className="text-muted-foreground/50">
                     No description
                   </span>
                 )}
               </TableCell>
-              <TableCell className="relative z-10">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                      <MoreVertical className="h-4 w-4" />
-                      <span className="sr-only">Open menu</span>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem>
-                      <Pencil className="mr-2 h-4 w-4" />
-                      Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-destructive focus:text-destructive">
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Delete
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+              <TableCell className="text-muted-foreground text-sm text-right py-3">
+                {formattedDate(endpoint.createdAt)}
               </TableCell>
             </TableRow>
           ))}
