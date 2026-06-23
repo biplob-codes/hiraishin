@@ -14,6 +14,7 @@ import {
 import { cn } from "@repo/ui/lib/utils";
 
 import { WebhookStatusBadge } from "@/components/WebhookStatusBadge";
+import { usePathname, useRouter } from "next/navigation";
 
 type WebhookDeliveryStatus =
   | "PENDING"
@@ -46,6 +47,8 @@ const FILTER_TABS: { label: string; value: FilterTab }[] = [
 
 export function MessageAttemptsTable({ attempts }: MessageAttemptsTableProps) {
   const [activeFilter, setActiveFilter] = useState<FilterTab>("ALL");
+  const router = useRouter();
+  const pathname = usePathname();
 
   const filteredAttempts = useMemo(() => {
     if (activeFilter === "ALL") return attempts;
@@ -106,7 +109,13 @@ export function MessageAttemptsTable({ attempts }: MessageAttemptsTableProps) {
           ) : (
             filteredAttempts.map((attempt) => {
               return (
-                <TableRow key={attempt.id} className="border-border">
+                <TableRow
+                  key={attempt.id}
+                  onClick={() =>
+                    router.push(`${pathname}/messages/${attempt.id}`)
+                  }
+                  className="border-border cursor-pointer"
+                >
                   <TableCell>
                     <WebhookStatusBadge status={attempt.status} />
                   </TableCell>
