@@ -5,7 +5,7 @@ export const createEventTypeSchema = z.object({
     .string()
     .trim()
     .min(1, "Name is required")
-    .max(100, "Name must be 100 characters or less")
+    .max(256, "Name must be 256 characters or less")
     .regex(
       /^[a-z0-9]+(\.[a-z0-9]+)*$/,
       "Name must be dot-separated lowercase (e.g. payment.succeeded)",

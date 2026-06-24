@@ -4,6 +4,7 @@ import { formattedDate } from "@/utils/date-time";
 import { prisma } from "@repo/db";
 import { Separator } from "@repo/ui/components/separator";
 import { notFound } from "next/navigation";
+import { WebhookAttempts } from "./WebhookAttempts";
 
 interface Props {
   params: Promise<{
@@ -13,10 +14,13 @@ interface Props {
 export default async function MessageDetailsPage({ params }: Props) {
   const { msgId } = await params;
   const user = await requireUser();
-  const message = await prisma.webhookDelivery.findUnique({
-    where: { id: msgId, endpoint: { application: { ownerId: user.id } } },
+
+  const message = await prisma.webhookMessage.findFirst({
+    where: {
+      id: msgId,
+      endpoint: { application: { ownerId: user.id } },
+    },
     select: {
-      id: true,
       webhook: {
         select: {
           eventType: true,
@@ -28,9 +32,16 @@ export default async function MessageDetailsPage({ params }: Props) {
     },
   });
   if (!message) notFound();
+  const attempts = await prisma.deliveryAttempt.findMany({
+    where: { messageId: msgId },
+  });
+  const serialized = attempts.map((a) => ({
+    ...a,
+    timestamp: a.timestamp.toString(),
+  }));
   return (
     <div className=" p-5">
-      <div className="grid grid-cols-3 gap-8">
+      <div className="grid grid-cols-3 gap-8 mb-7">
         <div className="col-span-2 space-y-4">
           <h1 className="text-xl font-semibold text-foreground">
             {message.webhook.eventType}
@@ -58,6 +69,7 @@ export default async function MessageDetailsPage({ params }: Props) {
           </div>
         </div>
       </div>
+      <WebhookAttempts attempts={serialized} />
     </div>
   );
 }

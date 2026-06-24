@@ -1,4 +1,4 @@
-import "./env"; // ← must be first import
+import "./env";
 import { prisma } from "@repo/db";
 import { Kafka } from "kafkajs";
 
@@ -6,64 +6,40 @@ const kafka = new Kafka({
   clientId: "hiraishin",
   brokers: [process.env.KAFKA_BROKER!],
 });
-
+const WEBHOOK_TOPIC = "WEBHOOK_DELIVERY";
 const producer = kafka.producer();
 await producer.connect();
 
 const main = async () => {
-  const webhooks = await prisma.webhookOutbox.findMany({
-    where: {
-      status: "PENDING",
-      retryCount: { lt: 5 },
-    },
-    include: {
-      webhook: {
-        select: {
-          id: true,
-          applicationId: true,
-          payload: true,
-          eventType: true,
-          senderId: true,
-        },
-      },
-    },
+  const messages = await prisma.webhookMessage.findMany({
+    where: { publishedToKafka: false },
+    include: { webhook: true },
   });
-  if (webhooks.length === 0) return false;
 
-  for (const wh of webhooks) {
+  for (const message of messages) {
     try {
       await producer.send({
-        topic: wh.topic,
-
+        topic: WEBHOOK_TOPIC,
+        acks: -1,
         messages: [
           {
-            key: wh.webhook.applicationId,
-            value: wh.webhook.payload,
+            key: message.endpointId,
+            value: message.webhook.payload,
             headers: {
-              eventType: wh.webhook.eventType ? wh.webhook.eventType : "",
-              sender: wh.webhook.senderId,
-              webhookId: wh.webhook.id,
+              eventType: message.webhook.eventType,
+              messageId: message.id,
+              webhookId: message.webhook.id,
             },
           },
         ],
       });
-
-      await prisma.webhookOutbox.update({
-        where: { id: wh.id },
-        data: { status: "SUCCESS" },
+      await prisma.webhookMessage.update({
+        where: { id: message.id },
+        data: { publishedToKafka: true },
       });
-      console.log("sent webhook", wh.webhook.payload);
+      console.log(`Published message to Kafka :=> ${message.webhook.payload}`);
     } catch (err) {
-      console.error(`Failed to publish webhook ${wh.id}`, err);
-
-      // await prisma.webhookOutbox.update({
-      //   where: { id: wh.id },
-      //   data: {
-      //     retryCount: { increment: 1 },
-      //     lastAttemptedAt: new Date(),
-      //     status: wh.retryCount + 1 >= 5 ? "FAILED" : "PENDING"
-      //   }
-      // })
+      console.error(`Failed to publish message :=> ${message.id}`, err);
     }
   }
   return true;

@@ -40,16 +40,16 @@ model Application {
 }
 
 model Endpoint {
-  id            String            @id @default(uuid())
+  id            String           @id @default(uuid())
   url           String
   description   String?
   applicationId String
   secret        String
-  application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  application   Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   events        EndpointEvent[]
-  deliveries    WebhookDelivery[]
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  messages      WebhookMessage[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
   @@index([applicationId])
   @@map("endpoint")
@@ -103,72 +103,71 @@ model ApiKey {
 }
 
 model Webhook {
-  id            String            @id @default(uuid())
-  eventType     String?
+  id            String           @id @default(uuid())
+  eventType     String
   payload       String
   applicationId String
   senderId      String
-  sender        User              @relation(fields: [senderId], references: [id], onDelete: Restrict)
-  delivery      WebhookDelivery[]
-  outbox        WebhookOutbox?
-  application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  sender        User             @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  messages      WebhookMessage[]
+  application   Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
   @@index([applicationId])
   @@index([senderId])
   @@map("webhook")
 }
 
-model WebhookDelivery {
-  id          String                @id @default(uuid())
-  webhookId   String
-  webhook     Webhook               @relation(fields: [webhookId], references: [id])
-  endpointId  String
-  endpoint    Endpoint              @relation(fields: [endpointId], references: [id])
-  status      WebhookDeliveryStatus @default(PENDING)
-  retryCount  Int                   @default(0)
-  nextRetryAt DateTime?
-  createdAt   DateTime              @default(now())
-  updatedAt   DateTime              @updatedAt
+model WebhookMessage {
+  id               String               @id @default(uuid())
+  webhookId        String
+  webhook          Webhook              @relation(fields: [webhookId], references: [id])
+  endpointId       String
+  endpoint         Endpoint             @relation(fields: [endpointId], references: [id])
+  status           WebhookMessageStatus @default(PENDING)
+  publishedToKafka Boolean              @default(false)
+  retryCount       Int                  @default(0)
+  attempts         DeliveryAttempt[]
+  nextRetryAt      DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
 
   @@unique([webhookId, endpointId])
   @@index([status, nextRetryAt])
   @@index([endpointId])
-  @@map("webhook_delivery")
+  @@map("webhook_message")
 }
 
-enum WebhookDeliveryStatus {
+model DeliveryAttempt {
+  id        String                @id @default(uuid())
+  messageId String
+  message   WebhookMessage        @relation(fields: [messageId], references: [id])
+  status    DeliveryAttemptStatus
+  code      Int?
+  response  String?               @db.Text
+  timestamp BigInt
+  signature String
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+
+  @@index([messageId])
+  @@map("delivery_attempt")
+}
+
+enum DeliveryAttemptStatus {
+  SUCCEEDED
+  FAILED
+  UNREACHABLE
+  TIMEOUT
+}
+
+enum WebhookMessageStatus {
   PENDING
   RETRYING
-  SUCCESS
+  SUCCEEDED
   FAILED
   CANCELLED
-}
-
-model WebhookOutbox {
-  id              String              @id @default(uuid())
-  topic           WebhookTopic
-  webhookId       String              @unique
-  webhook         Webhook             @relation(fields: [webhookId], references: [id], onDelete: Cascade)
-  status          WebhookOutboxStatus @default(PENDING)
-  retryCount      Int                 @default(0)
-  lastAttemptedAt DateTime?
-  nextRetryAt     DateTime?
-  createdAt       DateTime            @default(now())
-
-  @@index([status, nextRetryAt])
-  @@map("webhook_outbox")
-}
-
-enum WebhookTopic {
-  WEBHOOK_DELIVERY
-}
-
-enum WebhookOutboxStatus {
-  PENDING
-  SUCCESS
-  FAILED
 }
 
 model Session {

@@ -19,7 +19,7 @@ import { usePathname, useRouter } from "next/navigation";
 type WebhookDeliveryStatus =
   | "PENDING"
   | "RETRYING"
-  | "SUCCESS"
+  | "SUCCEEDED"
   | "FAILED"
   | "CANCELLED";
 
@@ -39,7 +39,7 @@ type FilterTab = "ALL" | WebhookDeliveryStatus;
 
 const FILTER_TABS: { label: string; value: FilterTab }[] = [
   { label: "All", value: "ALL" },
-  { label: "Success", value: "SUCCESS" },
+  { label: "Success", value: "SUCCEEDED" },
   { label: "Failed", value: "FAILED" },
   { label: "Retrying", value: "RETRYING" },
   { label: "Cancelled", value: "CANCELLED" },

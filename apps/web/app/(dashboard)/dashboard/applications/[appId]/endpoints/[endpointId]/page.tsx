@@ -29,7 +29,7 @@ export default async function EndpointDetailPage({
   });
 
   const subscribedEvents = endpoint.events.map((e) => e.event);
-  const deliveries = await prisma.webhookDelivery.findMany({
+  const deliveries = await prisma.webhookMessage.findMany({
     where: {
       endpointId: endpointId,
       webhook: { applicationId: appId },

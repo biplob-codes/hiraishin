@@ -1,9 +1,6 @@
 import { z } from "zod";
-
-export const createWebhookSchema = z.record(z.string(), z.unknown());
-export type CreateWebhookInput = z.infer<typeof createWebhookSchema>;
-
-export const webhookHeadersSchema = z.object({
-  "hiraishin-app-id": z.uuid(),
-  "hiraishin-event-type": z.string().optional(),
+export const createWebhookSchema = z.object({
+  applicationId: z.uuid(),
+  eventType: z.string().min(1).max(256),
+  payload: z.record(z.string(), z.unknown()),
 });

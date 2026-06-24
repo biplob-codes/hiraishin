@@ -2,13 +2,15 @@ import "./env";
 import { prisma } from "@repo/db";
 import { Kafka } from "kafkajs";
 import { decryptSecret, signWebhook } from "./sign-webhook";
+
+const WEBHOOK_TOPIC = "WEBHOOK_DELIVERY";
 const kafka = new Kafka({
   clientId: "hiraishin",
   brokers: [process.env.KAFKA_BROKER!],
 });
 const consumer = kafka.consumer({ groupId: "hiraishin-1" });
 await consumer.connect();
-await consumer.subscribe({ topic: "WEBHOOK_DELIVERY", fromBeginning: true });
+await consumer.subscribe({ topic: WEBHOOK_TOPIC, fromBeginning: true });
 await consumer.run({
   eachMessage: async ({ topic, partition, message, heartbeat, pause }) => {
     console.log("received==>>", {
@@ -19,65 +21,92 @@ await consumer.run({
     });
     const eventType = message.headers?.["eventType"]?.toString();
     const webhookId = message.headers?.["webhookId"]?.toString();
-    const senderId = message.headers?.["sender"]?.toString();
-
-    const application = await prisma.application.findFirst({
+    const messageId = message.headers?.["messageId"]?.toString();
+    const endpoint = await prisma.endpoint.findUnique({
       where: { id: message.key?.toString() },
-      select: {
-        endpoints: {
-          where: eventType
-            ? {
-                events: {
-                  some: { event: { name: eventType, ownerId: senderId } },
-                },
-              }
-            : undefined,
-        },
-      },
     });
-
-    const endpoints = application?.endpoints;
-    if (!endpoints) return;
-
-    for (let e of endpoints) {
-      const response = await fetch(e.url, {
+    if (!endpoint) return;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10_000);
+    const headers = signWebhook(
+      message.value?.toString()!,
+      decryptSecret(endpoint.secret),
+      webhookId!,
+    );
+    try {
+      const response = await fetch(endpoint.url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...signWebhook(
-            message.value?.toString()!,
-            decryptSecret(e.secret),
-            webhookId!,
-          ),
+          ...headers,
         },
         body: message.value?.toString(),
+        signal: controller.signal,
       });
+      const body = await response.text();
+      const status = response.ok ? "SUCCEEDED" : "FAILED";
+      const code = response.status;
+      await prisma.$transaction([
+        prisma.webhookMessage.update({
+          where: { id: messageId },
+          data: { status: status === "SUCCEEDED" ? status : "RETRYING" },
+        }),
+        prisma.deliveryAttempt.create({
+          data: {
+            code,
+            status,
+            response: body,
+            timestamp: parseInt(headers.webhookTimestamp),
+            signature: headers.webhookSignature,
+            messageId: messageId!,
+          },
+        }),
+      ]);
 
-      if (!response.ok) {
-        const body = await response.text();
-        prisma.webhookDelivery.update({
-          where: {
-            webhookId_endpointId: { endpointId: e.id, webhookId: webhookId! },
-          },
-          data: { status: "RETRYING", retryCount: { increment: 1 } },
-        });
-        console.log(
-          `HTTP Error => status: ${response.status} ${response.statusText}`,
-          {
-            url: e.url,
-            body,
-            headers: Object.fromEntries(response.headers.entries()),
-          },
-        );
-      } else {
-        await prisma.webhookDelivery.update({
-          where: {
-            webhookId_endpointId: { endpointId: e.id, webhookId: webhookId! },
-          },
-          data: { status: "SUCCESS" },
-        });
-        console.log(`Delivered to => `, e.url);
+      console.log(`Delivered message to => ${endpoint.url} `);
+    } catch (error: any) {
+      if (error.name === "AbortError") {
+        const status = "TIMEOUT";
+        const code = null;
+        const body = "Request timed out";
+        await prisma.$transaction([
+          prisma.webhookMessage.update({
+            where: { id: messageId },
+            data: { status: "RETRYING" },
+          }),
+          prisma.deliveryAttempt.create({
+            data: {
+              code,
+              status,
+              response: body,
+              timestamp: parseInt(headers.webhookTimestamp),
+              signature: headers.webhookSignature,
+              messageId: messageId!,
+            },
+          }),
+        ]);
       }
+      const status = "UNREACHABLE";
+      const code = null;
+      const body = `Network Error - ${error.message}`;
+      await prisma.$transaction([
+        prisma.webhookMessage.update({
+          where: { id: messageId },
+          data: { status: "FAILED" },
+        }),
+        prisma.deliveryAttempt.create({
+          data: {
+            code,
+            status,
+            response: body,
+            timestamp: parseInt(headers.webhookTimestamp),
+            signature: headers.webhookSignature,
+            messageId: messageId!,
+          },
+        }),
+      ]);
+    } finally {
+      clearTimeout(timeoutId);
     }
   },
 });

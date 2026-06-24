@@ -11,7 +11,7 @@ import {
 type WebhookDeliveryStatus =
   | "PENDING"
   | "RETRYING"
-  | "SUCCESS"
+  | "SUCCEEDED"
   | "FAILED"
   | "CANCELLED";
 
@@ -23,7 +23,7 @@ const STATUS_CONFIG: Record<
   WebhookDeliveryStatus,
   { label: string; icon: React.ElementType; className: string }
 > = {
-  SUCCESS: {
+  SUCCEEDED: {
     label: "Succeeded",
     icon: CheckCircle2,
     className:
